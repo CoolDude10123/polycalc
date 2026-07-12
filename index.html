@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PolyTube</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Courier+Prime&display=swap');
+        body {background:#000;color:#f066ff;font-family:'Courier Prime',monospace;margin:0;padding:20px;}
+        .c {max-width:900px;margin:auto;text-align:center;}
+        h1 {margin-bottom:10px;}
+        input {width:100%;max-width:700px;padding:15px;background:#000;color:#f066ff;border:1px solid #f066ff;font-size:17px;}
+        button {width:100%;max-width:700px;padding:18px;margin-top:15px;background:#000;color:#f066ff;border:1px solid #f066ff;font-size:17px;cursor:pointer;}
+        button:hover {background:#f066ff;color:#000;}
+        .info {margin-top:40px;color:#bd8cff;font-size:15px;}
+    </style>
+</head>
+<body>
+    <div class="c">
+        <h1>POLYTUBE</h1>
+        <p style="color:#bd8cff;">Paste YouTube link or video ID → opens in new tab</p>
+        
+        <input type="text" id="input" placeholder="https://youtu.be/dQw4w9wgxcq or just the ID" autofocus>
+        <button onclick="go()">OPEN VIDEO</button>
+        
+        <div class="info">
+            Tip: Copy any YouTube link and paste it here
+        </div>
+    </div>
+
+    <script>
+        function go() {
+            let val = document.getElementById('input').value.trim();
+            if (!val) return;
+            
+            let id = val;
+            if (val.includes('v=')) id = val.split('v=')[1].split('&')[0];
+            else if (val.includes('/')) id = val.split('/').pop().split('?')[0];
+            
+            window.open(`https://www.youtube.com/watch?v=${id}`, '_blank');
+        }
+
+        document.getElementById('input').addEventListener('keypress', e => {
+            if (e.key === 'Enter') go();
+        });
+    </script>
+</body>
+</html>
