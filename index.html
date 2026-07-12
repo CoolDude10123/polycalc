@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PolyTube</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Courier+Prime&display=swap');
+        
+        body {
+            background: #000;
+            color: #f066ff;
+            font-family: 'Courier Prime', monospace;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.4;
+        }
+        .c {
+            max-width: 1200px;
+            margin: auto;
+        }
+        .h {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .key-bar {
+            background: #111;
+            border: 1px solid #f066ff;
+            padding: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .key-bar input {
+            flex: 1;
+            min-width: 300px;
+            background: #000;
+            color: #f066ff;
+            border: 1px solid #f066ff;
+            padding: 10px;
+            font-family: 'Courier Prime', monospace;
+        }
+        .key-bar button {
+            background: #000;
+            color: #f066ff;
+            border: 1px solid #f066ff;
+            padding: 10px 16px;
+            cursor: pointer;
+        }
+        .key-bar button:hover {
+            background: #f066ff;
+            color: #000;
+        }
+        .search-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        input[type="text"] {
+            background: #000;
+            color: #f066ff;
+            border: 1px solid #f066ff;
+            padding: 12px;
+            font-family: 'Courier Prime', monospace;
+            width: 70%;
+            max-width: 600px;
+            font-size: 16px;
+        }
+        button {
+            background: #000;
+            color: #f066ff;
+            border: 1px solid #f066ff;
+            padding: 12px 20px;
+            font-family: 'Courier Prime', monospace;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        button:hover {
+            background: #f066ff;
+            color: #000;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 20px 0;
+        }
+        .video-card {
+            background: #111;
+            border: 1px solid #f066ff;
+            padding: 10px;
+            cursor: pointer;
+        }
+        .video-card:hover {
+            border-color: #fbd9ff;
+        }
+        .thumbnail {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        .info {
+            padding: 10px 0;
+        }
+        .title {
+            font-size: 16px;
+            margin: 0 0 8px 0;
+            color: #f066ff;
+        }
+        .channel {
+            color: #bd8cff;
+            font-size: 14px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            width: 90%;
+            max-width: 1100px;
+            background: #000;
+            border: 1px solid #f066ff;
+        }
+        .close-btn {
+            background: #000;
+            color: #f066ff;
+            border: 1px solid #f066ff;
+            padding: 8px 16px;
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            cursor: pointer;
+            z-index: 10;
+        }
+        iframe {
+            width: 100%;
+            height: 70vh;
+            border: none;
+        }
+        .status {
+            text-align: center;
+            margin: 10px 0;
+            color: #bd8cff;
+        }
+    </style>
+</head>
+<body>
+    <div class="c">
+        <div class="h">
+            <h1>POLYTUBE</h1>
+            <p style="color:#bd8cff;">youtube terminal edition</p>
+        </div>
+
+        <!-- API Key Bar -->
+        <div class="key-bar">
+            <span>API KEY:</span>
+            <input type="password" id="apiKeyInput" placeholder="Enter YouTube Data API key here" value="">
+            <button onclick="saveApiKey()">SAVE KEY</button>
+            <button onclick="clearApiKey()">CLEAR</button>
+            <span id="keyStatus" style="margin-left:auto; color:#bd8cff;"></span>
+        </div>
+
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="search youtube... (calculus, history, etc)">
+            <button onclick="searchVideos()">SEARCH</button>
+        </div>
+
+        <div id="status" class="status"></div>
+        <div id="results" class="grid"></div>
+    </div>
+
+    <!-- Video Modal -->
+    <div id="videoModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()">CLOSE [X]</button>
+            <iframe id="player" allowfullscreen></iframe>
+        </div>
+    </div>
+
+    <script>
+        let API_KEY = localStorage.getItem('youtubeApiKey') || '';
+
+        // Load saved key into input
+        function loadSavedKey() {
+            const input = document.getElementById('apiKeyInput');
+            if (API_KEY) {
+                input.value = API_KEY;
+                document.getElementById('keyStatus').textContent = 'KEY LOADED ✓';
+            }
+        }
+
+        function saveApiKey() {
+            const input = document.getElementById('apiKeyInput').value.trim();
+            if (input) {
+                API_KEY = input;
+                localStorage.setItem('youtubeApiKey', API_KEY);
+                document.getElementById('keyStatus').textContent = 'KEY SAVED ✓';
+            } else {
+                document.getElementById('keyStatus').textContent = 'ENTER A KEY FIRST';
+            }
+        }
+
+        function clearApiKey() {
+            localStorage.removeItem('youtubeApiKey');
+            API_KEY = '';
+            document.getElementById('apiKeyInput').value = '';
+            document.getElementById('keyStatus').textContent = 'KEY CLEARED';
+        }
+
+        async function searchVideos(query = '') {
+            const input = document.getElementById('searchInput');
+            const q = (query || input.value.trim() || 'educational').replace(/ /g, '+');
+            const status = document.getElementById('status');
+
+            if (!API_KEY) {
+                status.textContent = 'PLEASE ENTER AND SAVE YOUR YOUTUBE API KEY ABOVE';
+                return;
+            }
+
+            status.textContent = 'SEARCHING...';
+
+            const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=24&q=${q}&type=video&key=${API_KEY}`;
+
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                
+                if (data.error) {
+                    status.textContent = 'API Error: ' + (data.error.message || 'Check your key');
+                    return;
+                }
+                
+                displayResults(data.items);
+                status.textContent = `RESULTS FOR: ${q.replace(/\+/g, ' ')}`;
+            } catch (e) {
+                status.textContent = 'Search failed (network / invalid key)';
+            }
+        }
+
+        function displayResults(videos) {
+            const container = document.getElementById('results');
+            container.innerHTML = '';
+
+            videos.forEach(video => {
+                const card = document.createElement('div');
+                card.className = 'video-card';
+                card.innerHTML = `
+                    <img class="thumbnail" src="${video.snippet.thumbnails.medium.url}" alt="${video.snippet.title}">
+                    <div class="info">
+                        <div class="title">${video.snippet.title}</div>
+                        <div class="channel">${video.snippet.channelTitle}</div>
+                    </div>
+                `;
+                card.onclick = () => playVideo(video.id.videoId, video.snippet.title);
+                container.appendChild(card);
+            });
+        }
+
+        function playVideo(videoId) {
+            const modal = document.getElementById('videoModal');
+            const player = document.getElementById('player');
+            player.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`;
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('videoModal');
+            const player = document.getElementById('player');
+            player.src = '';
+            modal.style.display = 'none';
+        }
+
+        // Init
+        window.onload = () => {
+            loadSavedKey();
+            if (API_KEY) {
+                searchVideos('educational');
+            }
+        };
+
+        // Enter key support
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') searchVideos();
+        });
+    </script>
+</body>
+</html>
